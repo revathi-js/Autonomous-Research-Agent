@@ -1,11 +1,11 @@
-﻿# ðŸ”¬ AI-Powered Autonomous Research Agent
+# 🔬 AI-Powered Autonomous Research Agent
 
 An end-to-end research application that combines **Retrieval-Augmented Generation (RAG)**, a
 **LangGraph multi-agent workflow**, a **ChromaDB vector database**, and a **Streamlit dashboard** backed by a
 **FastAPI** REST API. Users upload documents, ask research questions, and get **verified, cited research
 reports**. Every citation points to a real retrieved passage, with page numbers where the source has them.
 
-> ðŸ“’ **Development Log:** all updates, corrections and known issues are tracked in the
+> 📒 **Development Log:** all updates, corrections and known issues are tracked in the
 > [Development Log](#-development-log-updates--corrections) at the end of this file. Update it with every change.
 
 ---
@@ -29,51 +29,51 @@ reports**. Every citation points to a real retrieved passage, with page numbers 
 
 ---
 
-## âœ¨ Features
+## ✨ Features
 
 | Area | What it does |
 |---|---|
 | Document library | Upload PDF / DOCX / TXT / MD with type, size and magic-byte validation; background processing with status; duplicate detection by SHA-256; delete; reprocess / reindex |
-| RAG | Page/section-aware extraction â†’ cleaning (headers/footers, page numbers, duplicates) â†’ recursive chunking (1000/150 by default) â†’ Sentence-Transformers embeddings â†’ persistent ChromaDB |
+| RAG | Page/section-aware extraction → cleaning (headers/footers, page numbers, duplicates) → recursive chunking (1000/150 by default) → Sentence-Transformers embeddings → persistent ChromaDB |
 | Retrieval | Semantic search, BM25 keyword search, **hybrid** (reciprocal-rank fusion), optional **cross-encoder reranking**, similarity threshold, metadata (document) filters, top-k |
 | Multi-agent research | 7 agents orchestrated by LangGraph with a supervisor, conditional edges, bounded retry loops, per-agent and whole-workflow timeouts |
 | Live progress | Server-Sent Events stream (`/api/research/{id}/events`) rendered as plain-language progress steps |
-| Reports | 11-section Markdown report (title + executive summary â€¦ references), PDF export, references built only from retrieved evidence |
+| Reports | 11-section Markdown report (title + executive summary … references), PDF export, references built only from retrieved evidence |
 | Verification | Every key claim is checked against its evidence: supported / partially / unsupported / conflicting, with rule-based confidence |
 | Chat | Conversational RAG with session memory, **query rewriting** for follow-ups, citations, clear history, **continuing previous research sessions** |
 | Evaluation | Retrieval relevance, context relevance, faithfulness, citation correctness, completeness, each with a stated method; `n/a` when a metric can't be computed |
 | Web research (optional) | Tavily or Brave Search APIs; results are labelled `W#` and kept separate from documents. Turned off by default, and never simulated |
-| LLM providers | OpenAI, any OpenAI-compatible API (Groq, Together, LM Studio, vLLMâ€¦), or local **Ollama** |
+| LLM providers | OpenAI, any OpenAI-compatible API (Groq, Together, LM Studio, vLLM…), or local **Ollama** |
 | Customer UI | Three pages: **Research** (ask, live progress, report + sources, downloads, past research), **Ask** (quick cited answers with follow-ups), **My Documents** (upload, view, delete). Technical configuration is admin-only (`.env` / admin API) |
 
 ---
 
-## ðŸ— Architecture
+## 🏗 Architecture
 
 ```
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”   REST + SSE    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚  Streamlit frontend      â”‚ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–º â”‚  FastAPI backend (main.py)                      â”‚
-â”‚  app.py + frontend/*     â”‚                 â”‚  backend/api: documents Â· research Â· chat Â·     â”‚
-â”‚  (api_client.py)         â”‚ â—„â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ â”‚               reports Â· system (settings/search)â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜                 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-                                                             â”‚
-                 â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-                 â–¼                                           â–¼                             â–¼
+┌──────────────────────────┐   REST + SSE    ┌────────────────────────────────────────────────┐
+│  Streamlit frontend      │ ──────────────► │  FastAPI backend (main.py)                      │
+│  app.py + frontend/*     │                 │  backend/api: documents · research · chat ·     │
+│  (api_client.py)         │ ◄────────────── │               reports · system (settings/search)│
+└──────────────────────────┘                 └───────────────┬────────────────────────────────┘
+                                                             │
+                 ┌───────────────────────────────────────────┼─────────────────────────────┐
+                 ▼                                           ▼                             ▼
      services/ (research, chat, documents,        workflows/graph.py (LangGraph)    SQLite / SQLAlchemy
-     report, citation, evaluation, llm, web)      â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”                  (users, documents,
-                 â”‚                                â”‚  Supervisor  â”‚â—„â”€â”€â”               sessions, agent
-                 â–¼                                â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”˜   â”‚               executions, reports,
-     rag/ load â†’ clean â†’ chunk â†’ embed â†’ store          â”‚ routes    â”‚ every agent   conversations)
-          retriever (semantic Â· BM25 Â· hybrid Â· rerank) â–¼           â”‚ returns here
-                 â”‚                        planner Â· retrieval Â· web_research Â·
-                 â–¼                        analysis Â· verification Â· report
+     report, citation, evaluation, llm, web)      ┌──────────────┐                  (users, documents,
+                 │                                │  Supervisor  │◄──┐               sessions, agent
+                 ▼                                └──────┬───────┘   │               executions, reports,
+     rag/ load → clean → chunk → embed → store          │ routes    │ every agent   conversations)
+          retriever (semantic · BM25 · hybrid · rerank) ▼           │ returns here
+                 │                        planner · retrieval · web_research ·
+                 ▼                        analysis · verification · report
         ChromaDB (data/vector_db)
 ```
 
 **Research workflow** (`workflows/graph.py`, routing policy in `agents/supervisor.py`):
 
 1. The user submits a question, which creates a `ResearchSession` and runs the workflow in a background thread.
-2. **Supervisor** â†’ **Planner** writes the objective, sub-questions and rewritten/expanded search queries.
+2. **Supervisor** → **Planner** writes the objective, sub-questions and rewritten/expanded search queries.
 3. **Retrieval** runs hybrid search over the uploaded documents (per document in *comparison* mode).
 4. **Web Research** runs only if enabled for the session and a provider is configured. Otherwise it is recorded as *skipped* with the reason.
 5. **Analysis** extracts facts with evidence IDs, comparisons, contradictions, gaps, and whether the evidence is sufficient.
@@ -86,13 +86,13 @@ Limits: `MAX_WORKFLOW_ITERATIONS`, `WORKFLOW_TIMEOUT_SECONDS`, `AGENT_TIMEOUT_SE
 
 ---
 
-## ðŸ¤– The agents
+## 🤖 The agents
 
 | # | Agent | File | Responsibility |
 |---|---|---|---|
-| 1 | Research Planner | `agents/planner_agent.py` | Objective, 2â€“6 sub-questions (8 in deep mode), query rewriting/expansion, steps, assumptions. If it fails, a **clearly labelled fallback plan** is used |
-| 2 | Document Retrieval | `agents/retrieval_agent.py` | Hybrid/semantic retrieval for every query, de-duplication, evidence IDs `D1â€¦`, metadata (file, page, section, chunk, score) |
-| 3 | Web Research | `agents/web_research_agent.py` | Tavily/Brave search when enabled; evidence IDs `W1â€¦` with URLs; **skips honestly** when disabled or unconfigured |
+| 1 | Research Planner | `agents/planner_agent.py` | Objective, 2–6 sub-questions (8 in deep mode), query rewriting/expansion, steps, assumptions. If it fails, a **clearly labelled fallback plan** is used |
+| 2 | Document Retrieval | `agents/retrieval_agent.py` | Hybrid/semantic retrieval for every query, de-duplication, evidence IDs `D1…`, metadata (file, page, section, chunk, score) |
+| 3 | Web Research | `agents/web_research_agent.py` | Tavily/Brave search when enabled; evidence IDs `W1…` with URLs; **skips honestly** when disabled or unconfigured |
 | 4 | Analysis | `agents/analysis_agent.py` | Key facts with evidence IDs, insights, comparisons, contradictions, sub-question coverage, gaps, sufficiency, follow-up queries |
 | 5 | Fact Verification | `agents/verification_agent.py` | Per-claim verdicts; "supported" with no valid evidence is downgraded; confidence derived from the verdict and number of supporting passages |
 | 6 | Report Generation | `agents/report_agent.py` + `services/report_service.py` | Narrative sections from the LLM, deterministic sections from the workflow state, citation validation, references. With no evidence it writes an "insufficient evidence" report without calling the LLM |
@@ -103,14 +103,14 @@ Limits: `MAX_WORKFLOW_ITERATIONS`, `WORKFLOW_TIMEOUT_SECONDS`, `AGENT_TIMEOUT_SE
 
 ---
 
-## ðŸ“š RAG pipeline
+## 📚 RAG pipeline
 
 | Step | Module | Notes |
 |---|---|---|
 | Upload & validation | `utils/file_validation.py`, `services/document_service.py` | Extension whitelist, size limit (`MAX_UPLOAD_MB`), magic-byte check, safe filenames, path confinement, SHA-256 duplicate detection |
 | Extraction | `rag/document_loader.py` | PDF per page (pypdf), DOCX headings + tables in document order (python-docx), Markdown headings, TXT encoding fallback |
 | Cleaning | `rag/text_cleaner.py` | Unicode NFKC, control/zero-width chars, de-hyphenation, whitespace, running headers/footers, page-number lines, duplicate sections |
-| Chunking | `rag/chunking.py` | Recursive separators (paragraph â†’ line â†’ sentence â†’ word), size/overlap configurable; metadata on every chunk |
+| Chunking | `rag/chunking.py` | Recursive separators (paragraph → line → sentence → word), size/overlap configurable; metadata on every chunk |
 | Embeddings | `rag/embeddings.py` | Sentence-Transformers (`all-MiniLM-L6-v2` default), normalised vectors, lazy-loaded and cached |
 | Vector store | `rag/vector_store.py` | Persistent ChromaDB, cosine space, **one collection per embedding model**, upsert, delete by document |
 | Retrieval | `rag/retriever.py` | Semantic, BM25 (Lucene IDF), hybrid via RRF (k=60), threshold filtering, document filters, latency stats |
@@ -119,7 +119,7 @@ Limits: `MAX_WORKFLOW_ITERATIONS`, `WORKFLOW_TIMEOUT_SECONDS`, `AGENT_TIMEOUT_SE
 
 ---
 
-## ðŸ›¡ Evidence & citation guarantees
+## 🛡 Evidence & citation guarantees
 
 - The LLM may only cite evidence IDs (`D#`, `W#`) that exist. After generation, `validate_citations` **removes any
   unknown IDs** and reports them in the report and the chat answer.
@@ -134,32 +134,32 @@ Limits: `MAX_WORKFLOW_ITERATIONS`, `WORKFLOW_TIMEOUT_SECONDS`, `AGENT_TIMEOUT_SE
 
 ---
 
-## ðŸ—‚ Project structure
+## 🗂 Project structure
 
 ```
 research agent/
-â”œâ”€â”€ app.py                    # Streamlit entry point
-â”œâ”€â”€ main.py                   # FastAPI entry point (uvicorn main:app)
-â”œâ”€â”€ requirements.txt Â· .env.example Â· .gitignore Â· pytest.ini Â· README.md
-â”œâ”€â”€ .streamlit/config.toml    # theme
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ api/        documents.py Â· research.py (incl. SSE) Â· chat.py Â· reports.py Â· system.py (health/settings/stats/search)
-â”‚   â”œâ”€â”€ core/       config.py (env + runtime settings) Â· logging_config.py (redaction) Â· security.py
-â”‚   â”œâ”€â”€ database/   database.py (engine/sessions) Â· models.py (6 tables)
-â”‚   â””â”€â”€ schemas/    document.py Â· research.py Â· report.py
-â”œâ”€â”€ agents/         base.py Â· supervisor.py Â· planner_agent.py Â· retrieval_agent.py Â· web_research_agent.py Â·
-â”‚                   analysis_agent.py Â· verification_agent.py Â· report_agent.py
-â”œâ”€â”€ rag/            document_loader.py Â· text_cleaner.py Â· chunking.py Â· embeddings.py Â· vector_store.py Â·
-â”‚                   retriever.py Â· reranker.py Â· pipeline.py
-â”œâ”€â”€ workflows/      graph.py (LangGraph) Â· state.py (typed state)
-â”œâ”€â”€ services/       llm_service.py Â· research_service.py Â· report_service.py Â· citation_service.py Â·
-â”‚                   chat_service.py Â· document_service.py Â· evaluation_service.py Â· web_search.py
-â”œâ”€â”€ frontend/       api_client.py Â· components.py Â· styles.css Â·
-â”‚                   research_workspace.py (Research) Â· chat_interface.py (Ask) Â· document_library.py (My Documents)
-â”œâ”€â”€ utils/          file_validation.py Â· helpers.py
-â”œâ”€â”€ tests/          conftest.py Â· test_rag.py Â· test_agents.py Â· test_workflow.py Â· test_api.py
-â”œâ”€â”€ sample_docs/    coffee test documents + answer key for manual testing
-â””â”€â”€ data/           uploads/ Â· vector_db/ Â· reports/ Â· app.db Â· logs/   (runtime, git-ignored)
+├── app.py                    # Streamlit entry point
+├── main.py                   # FastAPI entry point (uvicorn main:app)
+├── requirements.txt · .env.example · .gitignore · pytest.ini · README.md
+├── .streamlit/config.toml    # theme
+├── backend/
+│   ├── api/        documents.py · research.py (incl. SSE) · chat.py · reports.py · system.py (health/settings/stats/search)
+│   ├── core/       config.py (env + runtime settings) · logging_config.py (redaction) · security.py
+│   ├── database/   database.py (engine/sessions) · models.py (6 tables)
+│   └── schemas/    document.py · research.py · report.py
+├── agents/         base.py · supervisor.py · planner_agent.py · retrieval_agent.py · web_research_agent.py ·
+│                   analysis_agent.py · verification_agent.py · report_agent.py
+├── rag/            document_loader.py · text_cleaner.py · chunking.py · embeddings.py · vector_store.py ·
+│                   retriever.py · reranker.py · pipeline.py
+├── workflows/      graph.py (LangGraph) · state.py (typed state)
+├── services/       llm_service.py · research_service.py · report_service.py · citation_service.py ·
+│                   chat_service.py · document_service.py · evaluation_service.py · web_search.py
+├── frontend/       api_client.py · components.py · styles.css ·
+│                   research_workspace.py (Research) · chat_interface.py (Ask) · document_library.py (My Documents)
+├── utils/          file_validation.py · helpers.py
+├── tests/          conftest.py · test_rag.py · test_agents.py · test_workflow.py · test_api.py
+├── sample_docs/    coffee test documents + answer key for manual testing
+└── data/           uploads/ · vector_db/ · reports/ · app.db · logs/   (runtime, git-ignored)
 ```
 
 Additions to the suggested structure: `agents/base.py`, `backend/api/system.py`, `services/{chat,document,evaluation}_service.py`,
@@ -167,9 +167,9 @@ Additions to the suggested structure: `agents/base.py`, `backend/api/system.py`,
 
 ---
 
-## âš™ï¸ Setup (Windows / PowerShell)
+## ⚙️ Setup (Windows / PowerShell)
 
-Requirements: Python **3.10â€“3.12** (3.13+/3.14 are too new for some ML wheels), ~2 GB disk for PyTorch CPU + models.
+Requirements: Python **3.10–3.12** (3.13+/3.14 are too new for some ML wheels), ~2 GB disk for PyTorch CPU + models.
 
 ```powershell
 cd "c:\projectAi\research agent"
@@ -214,7 +214,7 @@ then marks that agent as failed instead of inventing output.
 
 ---
 
-## ðŸ”§ Configuration
+## 🔧 Configuration
 
 All settings live in `.env` (see `.env.example` for the full list). Key ones:
 
@@ -222,7 +222,7 @@ All settings live in `.env` (see `.env.example` for the full list). Key ones:
 |---|---|---|
 | `LLM_PROVIDER` | `openai` | `openai`, `openai_compatible`, `ollama` |
 | `LLM_MODEL` | `gpt-4o-mini` | Model name for the provider |
-| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | â€“ | Key; base URL for OpenAI-compatible servers |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | – | Key; base URL for OpenAI-compatible servers |
 | `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Any Sentence-Transformers model |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | 1000 / 150 | Characters |
 | `RETRIEVAL_TOP_K` / `SIMILARITY_THRESHOLD` | 6 / 0.15 | Retrieval breadth / minimum cosine similarity |
@@ -231,9 +231,9 @@ All settings live in `.env` (see `.env.example` for the full list). Key ones:
 | `MAX_WORKFLOW_ITERATIONS` | 2 | Retrieval rounds (deep mode adds one, max 5) |
 | `WORKFLOW_TIMEOUT_SECONDS` / `AGENT_TIMEOUT_SECONDS` | 900 / 300 | Time limits |
 | `MAX_UPLOAD_MB` | 25 | Upload size limit |
-| `DATABASE_URL` | SQLite in `data/` | e.g. `postgresql+psycopg://â€¦` (install `psycopg[binary]`) |
+| `DATABASE_URL` | SQLite in `data/` | e.g. `postgresql+psycopg://…` (install `psycopg[binary]`) |
 | `API_BASE_URL` | `http://127.0.0.1:8000` | Where the frontend finds the backend |
-| `APP_API_KEY` | â€“ | If set, every API call needs header `X-API-Key` (the frontend sends it automatically) |
+| `APP_API_KEY` | – | If set, every API call needs header `X-API-Key` (the frontend sends it automatically) |
 
 Configuration is an **administrator task**: customers never see these settings. Edit `.env` and restart the backend.
 Admins can also change settings at runtime through the admin API (`GET/PUT /api/settings` in the API docs at
@@ -243,28 +243,28 @@ re-processed.
 
 ---
 
-## â–¶ï¸ Running the application
+## ▶️ Running the application
 
 Use two terminals, both started in the project root with the venv activated.
 
 ```powershell
-# Terminal 1 â€” backend (API docs at http://127.0.0.1:8000/docs)
+# Terminal 1 — backend (API docs at http://127.0.0.1:8000/docs)
 uvicorn main:app --reload
 
-# Terminal 2 â€” frontend (opens http://localhost:8501)
+# Terminal 2 — frontend (opens http://localhost:8501)
 streamlit run app.py
 ```
 
 Both commands **must be run from the project root**, because modules import from the root packages. If the backend
 runs on another host or port, set `API_BASE_URL` in `.env`.
 
-Typical flow: **ðŸ“ My Documents** â†’ upload files â†’ wait for *Ready* â†’ **ðŸ”¬ Research** â†’ ask a question â†’ watch the
-progress steps â†’ read the report and its sources, download Markdown/PDF â†’ **Ask follow-up questions**.
-For quick questions without a full report, use **ðŸ’¬ Ask**.
+Typical flow: **📁 My Documents** → upload files → wait for *Ready* → **🔬 Research** → ask a question → watch the
+progress steps → read the report and its sources, download Markdown/PDF → **Ask follow-up questions**.
+For quick questions without a full report, use **💬 Ask**.
 
 ---
 
-## ðŸŒ REST API
+## 🌐 REST API
 
 Interactive docs: `http://127.0.0.1:8000/docs`
 
@@ -285,14 +285,14 @@ Interactive docs: `http://127.0.0.1:8000/docs`
 | POST | `/api/chat` | Ask / follow up (omit `session_id` to start) |
 | GET | `/api/chat/sessions` | Conversations + continuable research sessions |
 | GET / DELETE | `/api/chat/{session_id}/history` | History / clear |
-| GET | `/api/reports` Â· `/api/reports/{id}` | List / detail |
+| GET | `/api/reports` · `/api/reports/{id}` | List / detail |
 | GET | `/api/reports/{id}/download?format=md|pdf` | Download |
 | DELETE | `/api/reports/{id}` | Delete |
 | GET / PUT | `/api/settings` | Admin: read / update runtime settings (secrets never returned) |
 
 ---
 
-## ðŸ§ª Testing
+## 🧪 Testing
 
 ```powershell
 pytest                 # full suite (includes 1 test that downloads all-MiniLM-L6-v2)
@@ -311,7 +311,7 @@ Last run: **50 passed** (see Development Log).
 
 ---
 
-## ðŸš€ Deployment
+## 🚀 Deployment
 
 - **Processes:** run the backend with a **single worker** (`uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1`).
   Research runs in an in-process thread pool, and SQLite/Chroma are local files. To scale out, move to PostgreSQL
@@ -323,9 +323,28 @@ Last run: **50 passed** (see Development Log).
 - **Persistence:** mount `data/` as a persistent volume.
 - **Restarts:** sessions that were running when the server stopped are marked *failed: interrupted by a server restart* at startup.
 
+### Backend on Render (free plan)
+
+The free plan has **512 MB RAM**, too little for the local embedding model (torch). The Render setup therefore
+uses **API embeddings** (`EMBEDDING_PROVIDER=openai_compatible`, `EMBEDDING_MODEL=gemini-embedding-001`, Gemini free tier)
+and installs the lighter `requirements-backend.txt` (no torch / sentence-transformers / Streamlit).
+Measured locally in this configuration: about 120 MB after startup and a **peak of about 210 MB** after ingesting documents, a chat and a full research run.
+
+1. Sign in at **render.com** with GitHub. Choose **New → Blueprint** and select this repository. Render reads [`render.yaml`](render.yaml).
+2. When asked, paste your Gemini key into **`OPENAI_API_KEY`**. Render generates **`APP_API_KEY`** automatically.
+3. Wait for the build (a few minutes), then open `https://<service>.onrender.com/api/health`. It should show `"llm_ready": true`.
+4. Point the frontend at it: set `API_BASE_URL=https://<service>.onrender.com` and `APP_API_KEY=<value from Render → Environment>`
+   (in `.env` for a local frontend, or in the frontend host's secrets).
+
+Free-plan caveats:
+- **Sleeps after ~15 minutes idle.** The first request after that takes about a minute.
+- **No persistent disk.** Uploaded documents, reports and history are lost when the service restarts, redeploys or sleeps.
+  For permanent data, use a paid disk or an external database (`DATABASE_URL`).
+- All endpoints except `/api/health` require the `X-API-Key` header (`APP_API_KEY`), so strangers can't use your Gemini quota through the API.
+
 ---
 
-## ðŸ” Security
+## 🔐 Security
 
 - Configuration from the environment only; no hard-coded keys. Secrets are `SecretStr`, never returned by the API, and
   **redacted from logs** (`RedactingFilter`).
@@ -339,7 +358,7 @@ Last run: **50 passed** (see Development Log).
 
 ---
 
-## âš ï¸ Limitations
+## ⚠️ Limitations
 
 - Scanned (image-only) PDFs need OCR, which is not included. Such files are reported as *failed: no extractable text*.
   `unstructured` was left out to keep installs light; the loaders cover all four required formats.
@@ -350,16 +369,16 @@ Last run: **50 passed** (see Development Log).
 
 ---
 
-## ðŸ“’ Development Log (updates & corrections)
+## 📒 Development Log (updates & corrections)
 
 > Add a dated entry for **every** change: what changed, why, and how it was verified.
 > Keep corrections (bugs found and fixed) explicit so they can be used for future reference.
 
-### 2026-12-21 â€” v1.0.0 initial build
+### 2026-12-21 — v1.0.0 initial build
 
 **Environment**
 - The machine has Python 3.14 and 3.10.0. **Chose 3.10** because 3.14 lacks wheels for torch/chromadb/sentence-transformers.
-- Installed CPU-only PyTorch first (`--index-url â€¦/whl/cpu`), then `requirements.txt`.
+- Installed CPU-only PyTorch first (`--index-url …/whl/cpu`), then `requirements.txt`.
   Resolved versions: torch 2.14.1+cpu, chromadb 1.5.9, langgraph 1.2.25, langchain-core 1.7.7, langchain-openai 1.7.4,
   langchain-ollama 1.1.0, sentence-transformers 6.3.0, transformers 5.20.2, fastapi 0.162.5, pydantic 2.14.4,
   SQLAlchemy 2.0.59, streamlit 1.65.0, pypdf 7.4.2, python-docx 1.2.0, fpdf2 2.8.9, numpy 2.2.6.
@@ -379,7 +398,7 @@ Last run: **50 passed** (see Development Log).
 **Corrections made during development**
 | # | Problem | Cause | Fix |
 |---|---|---|---|
-| 1 | `pytest` crashed with `INTERNALERROR â€¦ 'NodeId' object has no attribute '_str_cache'` before collecting any tests | pytest 9.2 is incompatible with the early Python 3.10.0 release | Pinned `pytest>=8.2,<9` in `requirements.txt` |
+| 1 | `pytest` crashed with `INTERNALERROR … 'NodeId' object has no attribute '_str_cache'` before collecting any tests | pytest 9.2 is incompatible with the early Python 3.10.0 release | Pinned `pytest>=8.2,<9` in `requirements.txt` |
 | 2 | Keyword (BM25) search returned **no results** on small libraries (`test_search_endpoint` failed) | `rank_bm25`'s Okapi IDF `log((N-n+0.5)/(n+0.5))` is negative when a term occurs in most documents | Implemented `BM25` in `rag/retriever.py` with the always-positive Lucene IDF `log(1+(N-n+0.5)/(n+0.5))`; removed the `rank-bm25` dependency |
 | 3 | Keyword-only hits were mislabelled `hybrid` in hybrid search | The label was computed after their cosine score was back-filled | Compute `retrieval_method` before back-filling semantic scores |
 | 4 | BM25 index rebuilt on every request | A new `Retriever` was created per call | `resolve_retriever()` caches one retriever per vector store |
@@ -387,8 +406,8 @@ Last run: **50 passed** (see Development Log).
 | 6 | `StarletteDeprecationWarning` for `HTTP_422_UNPROCESSABLE_ENTITY` | Constant renamed in Starlette | Use the literal status code `422` |
 
 **Verification**
-- `pytest` â†’ **50 passed** (49 fast + 1 real `all-MiniLM-L6-v2` embedding test).
-- Live smoke test against a running backend with real embeddings: uploads processed (MD â†’ 2 chunks, TXT â†’ 1 chunk), semantic /
+- `pytest` → **50 passed** (49 fast + 1 real `all-MiniLM-L6-v2` embedding test).
+- Live smoke test against a running backend with real embeddings: uploads processed (MD → 2 chunks, TXT → 1 chunk), semantic /
   keyword / hybrid search ranked the relevant document first, research and chat returned HTTP 503 with a clear message without an LLM
   key, and the settings response exposed only `*_set` booleans for secrets.
 - Headless Streamlit `AppTest`: all six pages rendered with **no exceptions**, and saving the Settings form succeeded.
@@ -397,7 +416,7 @@ Last run: **50 passed** (see Development Log).
 - ~~Run a full research session with a real LLM~~ (done 2026-12-22, see below).
 - Optional: OCR for scanned PDFs, user authentication, task queue for multi-worker deployment, Dockerfile.
 
-### 2026-12-22 â€” First real-LLM validation (free Google Gemini)
+### 2026-12-22 — First real-LLM validation (free Google Gemini)
 
 **Why:** the user wanted to run the app at no cost. OpenAI requires prepaid credit, and Ollama on this PC
 (16 GB RAM, Intel integrated graphics, no GPU) would be very slow, so Google Gemini's free tier was chosen.
@@ -422,26 +441,26 @@ Gemini wraps JSON in Markdown fences; `utils.helpers.extract_json` already handl
 - Corpus: a 3-page PDF market review + a Markdown note containing a deliberately conflicting efficiency claim (25%).
 - Question (comparison mode): *"How efficient are solar panels today, what affects their performance, and do the sources agree?"*
 - Result: **completed in ~35 s**, all agents `completed`, no errors, 1 iteration (evidence judged sufficient).
-  - Planner 9.0 s (3 sub-questions) â†’ Retrieval 0.2 s (6 hybrid queries, 6 passages from both docs) â†’
-    Analysis 6.5 s (5 facts, **1 contradiction detected**) â†’ Verification 9.3 s (5/5 supported) â†’ Report 9.4 s.
+  - Planner 9.0 s (3 sub-questions) → Retrieval 0.2 s (6 hybrid queries, 6 passages from both docs) →
+    Analysis 6.5 s (5 facts, **1 contradiction detected**) → Verification 9.3 s (5/5 supported) → Report 9.4 s.
   - All 11 report sections generated; **3 references, all real** (`solar_market_review.pdf, p. 1`, `p. 3`,
-    `residential_solar_notes.md, Â§ Efficiency`); 0 invalid citations; PDF export OK (91 KB).
+    `residential_solar_notes.md, § Efficiency`); 0 invalid citations; PDF export OK (91 KB).
   - Evaluation: retrieval relevance 0.54, context relevance 0.52, faithfulness 1.0, citation correctness 1.0, completeness 1.0.
   - Follow-up chat on the session correctly identified the consumer guide's 25% claim as higher than the industry
-    figures (20â€“23%), citing both documents with correct locations.
+    figures (20–23%), citing both documents with correct locations.
 
 **Observations / possible tuning**
-- Confidence is "medium" for every claim because each fact has one supporting passage; this is by design (high needs â‰¥2 passages).
+- Confidence is "medium" for every claim because each fact has one supporting passage; this is by design (high needs ≥2 passages).
 - Faithfulness and completeness of 1.0 are LLM-judged on a tiny, clean corpus; expect lower, more informative scores on real documents.
 
-### 2026-12-22 â€” Manual test pass + customer-focused simplification
+### 2026-12-22 — Manual test pass + customer-focused simplification
 
 **Manual test (sample documents)**
 - Added `sample_docs/` (two coffee documents with a planted contradiction, a fact only in one source, a missing
   topic and a prompt-injection line) and `sample_docs/README_TESTING.md` as the answer key.
 - Results with Gemini: research completed with all agents; the study's figures (15%, 400 mg, 200 mg) were reported and
   cited; the magazine's "8 cups is safe" claim was flagged as a contradiction; the injection line was flagged and
-  **not** repeated; chat correctly said blood pressure is not covered and answered "Robusta â‰ˆ 2Ã— caffeine" with a citation.
+  **not** repeated; chat correctly said blood pressure is not covered and answered "Robusta ≈ 2× caffeine" with a citation.
 - The retrieval playground showed hybrid search correcting a keyword-only mis-ranking (keyword ranked the 200 mg
   pregnancy passage first for "how much caffeine is safe per day"; semantic and hybrid ranked the 400 mg passage first).
 
@@ -449,7 +468,7 @@ Gemini wraps JSON in Markdown fences; `utils.helpers.extract_json` already handl
 repeated functions. The earlier UI exposed developer and admin tools (model settings, chunking, retrieval
 playground, agent timelines, evaluation metrics) and had overlapping pages.
 
-**Customer UI: 6 pages â†’ 3**
+**Customer UI: 6 pages → 3**
 | Before | After | Reason |
 |---|---|---|
 | Dashboard | Removed | Its quick-research box repeated the Research page; its statistics/charts are admin information |
@@ -460,9 +479,9 @@ playground, agent timelines, evaluation metrics) and had overlapping pages.
 | Settings | Removed | All settings were technical; configuration is done by an admin in `.env` or via the admin API |
 
 **Inside the pages**
-- Research results: 6 tabs â†’ 2 (**Report**, **Sources**). Plan, Evaluation and Agent timeline were developer views;
+- Research results: 6 tabs → 2 (**Report**, **Sources**). Plan, Evaluation and Agent timeline were developer views;
   Verification repeated the report's "Evidence and Citations" section.
-- Progress is shown as plain steps ("Searching your documents", "Fact-checking the claims", â€¦); supervisor routing
+- Progress is shown as plain steps ("Searching your documents", "Fact-checking the claims", …); supervisor routing
   messages are hidden. The research types were renamed Standard / In-depth / Compare documents with descriptions.
 - The web-search toggle only appears when web search is actually configured (no disabled controls customers can't use).
 - Errors are written for customers (e.g. "The AI service isn't set up yet. Please contact your administrator.").
@@ -483,15 +502,15 @@ playground, agent timelines, evaluation metrics) and had overlapping pages.
   document reprocess/reindex, and the evaluation metrics stored with each report.
 
 **Verification**
-- `pytest` â†’ **50 passed** (tests updated for the removed dashboard endpoint, the new `web_ready` field and the
+- `pytest` → **50 passed** (tests updated for the removed dashboard endpoint, the new `web_ready` field and the
   reworded report limitation).
 - Headless Streamlit check against the live backend with real data: all 3 pages render with no exceptions; opening a
   past research shows the Report and Sources tabs with Get PDF and Ask follow-up questions buttons.
 
-### 2026-12-22 â€” Sidebar tweaks
-- Sidebar order changed to **My Documents â†’ Research â†’ Ask**; the app now opens on **My Documents** (the first
+### 2026-12-22 — Sidebar tweaks
+- Sidebar order changed to **My Documents → Research → Ask**; the app now opens on **My Documents** (the first
   step for a new customer). The default page is simply the first entry of `PAGES` in `frontend/components.py`.
-- Removed the "ðŸŸ¢ Ready" badge from the sidebar. A status note now appears only when something is wrong (AI service
+- Removed the "🟢 Ready" badge from the sidebar. A status note now appears only when something is wrong (AI service
   not configured, or backend unreachable).
 - Verified headlessly: sidebar order and default page correct, no sidebar captions when healthy, no exceptions.
 
@@ -526,3 +545,21 @@ playground, agent timelines, evaluation metrics) and had overlapping pages.
 - Pre-push checks: scanned staged files for API-key patterns (only a fake test value in `tests/test_rag.py` used to test log redaction) and for personal details (none).
 - Note: the first push needs GitHub sign-in through Git Credential Manager (browser). Later pushes reuse the stored login.
 - **To set up from GitHub:** clone, create the venv, `pip install -r requirements.txt`, copy `.env.example` to `.env` and add your own key (see "Free option: Google Gemini" above).
+
+### 2026-12-22 — Render deployment support (backend) + API embeddings
+- **Why:** Render's free plan has 512 MB RAM; the local embedding model (torch + sentence-transformers) needs roughly 1 GB.
+- **New setting `EMBEDDING_PROVIDER`** (`local` default | `openai_compatible`), with optional `EMBEDDING_API_KEY` / `EMBEDDING_BASE_URL` (fall back to the LLM's `OPENAI_API_KEY` / `OPENAI_BASE_URL`).
+- **`rag/embeddings.py`:** new `APIEmbedder`. Calls an OpenAI-compatible `/embeddings` endpoint in batches of 64, replaces empty texts, checks the vector count, and L2-normalises vectors so cosine scores match the local model's. `get_embedder()` now caches per provider/model/base URL. Collections are already separated per embedding model, so switching providers doesn't mix vectors.
+- **Gemini embedding model check (free key):** `gemini-embedding-001` OK (3072 dims, ~1.8 s for a batch), `gemini-embedding-2` OK, `text-embedding-004` 404 (retired). Chose `gemini-embedding-001`.
+- **New files:** `requirements-backend.txt` (no torch, Streamlit or pytest) and `render.yaml` (Blueprint: free web service, Python 3.11.11, Gemini LLM + embeddings, `OPENAI_API_KEY` entered as a secret in the dashboard, `APP_API_KEY` auto-generated, health check `/api/health`).
+- **Corrections found while testing:**
+  1. *Ingestion failed with "'<' not supported between 'int' and 'NoneType'".* **Cause:** Gemini's embeddings response leaves `index` empty; the code sorted by it. **Fix:** sort only when every item has an integer index; otherwise keep response order (which is input order). Test added.
+  2. *README.md showed garbled emoji/dashes (e.g. `âœ¨`), also on GitHub.* **Cause:** an earlier PowerShell `Get-Content` + `Set-Content` edit (menu reorder) read the UTF-8 file as Windows-1252 and wrote it back double-encoded, with a BOM. **Fix:** repaired 92 lines by reversing the double encoding line by line and removed the BOM. Removed stray BOMs from `backend/api/documents.py`, `backend/api/system.py` and `requirements.txt`. From now on, text files are edited with the editor tools or Python, never `Get-Content`/`Set-Content` without `-Encoding`.
+- **Verification (local simulation of Render, scratch data dir, `EMBEDDING_PROVIDER=openai_compatible`, `APP_API_KEY` set):**
+  - API without key → 401.
+  - 2 documents ingested.
+  - Chat answered "400 mg/day" with correct citations.
+  - Comparison research completed in 15 s; report and PDF download OK.
+  - **torch never loaded; memory ~120 MB after start, peak ~210 MB.**
+  - Test suite: 51 passed (new `test_api_embedder_batches_orders_and_normalises`).
+- Local development is unchanged (`EMBEDDING_PROVIDER=local` by default).

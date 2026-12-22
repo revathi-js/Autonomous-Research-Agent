@@ -22,6 +22,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 LLMProvider = Literal["openai", "openai_compatible", "ollama"]
 WebProvider = Literal["none", "tavily", "brave"]
+EmbeddingProvider = Literal["local", "openai_compatible"]
 
 
 class Settings(BaseSettings):
@@ -50,7 +51,12 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
 
     # Embeddings / retrieval
+    # "local": Sentence-Transformers on this machine (needs torch, ~1 GB RAM).
+    # "openai_compatible": an embeddings API (e.g. Gemini's free gemini-embedding-001), no torch needed.
+    embedding_provider: EmbeddingProvider = "local"
     embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_api_key: SecretStr | None = None  # falls back to OPENAI_API_KEY
+    embedding_base_url: str | None = None  # falls back to OPENAI_BASE_URL
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     chunk_size: int = Field(default=1000, ge=200, le=8000)
     chunk_overlap: int = Field(default=150, ge=0, le=2000)
@@ -117,7 +123,9 @@ RUNTIME_EDITABLE_FIELDS: frozenset[str] = frozenset(
         "llm_temperature",
         "openai_base_url",
         "ollama_base_url",
+        "embedding_provider",
         "embedding_model",
+        "embedding_base_url",
         "reranker_model",
         "chunk_size",
         "chunk_overlap",
@@ -132,7 +140,9 @@ RUNTIME_EDITABLE_FIELDS: frozenset[str] = frozenset(
     }
 )
 # Secrets that may be supplied at runtime (kept in memory only).
-RUNTIME_SECRET_FIELDS: frozenset[str] = frozenset({"openai_api_key", "tavily_api_key", "brave_api_key"})
+RUNTIME_SECRET_FIELDS: frozenset[str] = frozenset(
+    {"openai_api_key", "embedding_api_key", "tavily_api_key", "brave_api_key"}
+)
 
 
 @lru_cache(maxsize=1)

@@ -1,0 +1,28 @@
+# Backend-only dependencies for small hosts (e.g. Render free, 512 MB).
+# No torch / sentence-transformers: set EMBEDDING_PROVIDER=openai_compatible so
+# embeddings come from an API (e.g. Gemini's free gemini-embedding-001).
+# For local development, use requirements.txt instead.
+
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+pydantic>=2.7,<3
+pydantic-settings>=2.3
+python-multipart>=0.0.9
+sqlalchemy>=2.0.30
+python-dotenv>=1.0
+
+langchain-core>=0.3,<2
+langchain-openai>=0.2
+langchain-ollama>=0.2
+langgraph>=0.2
+
+chromadb>=0.5.5
+
+pypdf>=4.2
+python-docx>=1.1
+
+fpdf2>=2.7.9
+markdown>=3.6
+
+numpy>=1.26,<2.3
+requests>=2.32

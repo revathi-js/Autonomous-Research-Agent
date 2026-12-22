@@ -37,6 +37,13 @@ def resolve_embedder(settings: Settings | None = None) -> Embedder:
     settings = settings or get_settings()
     if _embedder_override is not None:
         return _embedder_override(settings.embedding_model)
+    if settings.embedding_provider == "openai_compatible":
+        secret = settings.embedding_api_key or settings.openai_api_key
+        return get_embedder(
+            settings.embedding_model, "openai_compatible",
+            secret.get_secret_value() if secret else "",
+            settings.embedding_base_url or settings.openai_base_url,
+        )
     return get_embedder(settings.embedding_model)
 
 

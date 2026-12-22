@@ -114,6 +114,42 @@ def test_real_sentence_transformer_embedding():
     assert sim[0] > sim[1]
 
 
+def test_api_embedder_batches_orders_and_normalises():
+    """APIEmbedder (used on small hosts) with a fake OpenAI-compatible client: no network."""
+    from types import SimpleNamespace
+
+    from rag.embeddings import APIEmbedder, EmbeddingError
+
+    calls = []
+
+    def create(model, input):  # noqa: A002 - mirrors the OpenAI client signature
+        calls.append(list(input))
+        data = [SimpleNamespace(index=i, embedding=[3.0, 4.0]) for i in range(len(input))]
+        return SimpleNamespace(data=list(reversed(data)))  # out of order on purpose
+
+    embedder = APIEmbedder("gemini-embedding-001", api_key="test-key", base_url=None, batch_size=2)
+    embedder._client = SimpleNamespace(embeddings=SimpleNamespace(create=create))
+    vectors = embedder.embed_documents(["a", "b", "c", ""])
+    assert [len(c) for c in calls] == [2, 2]  # batched
+    assert calls[1][1] == " "  # empty text replaced (APIs reject empty input)
+    assert vectors[0] == pytest.approx([0.6, 0.8])  # L2-normalised
+
+    def no_index(model, input):  # noqa: A002 - Gemini returns index=None
+        return SimpleNamespace(data=[SimpleNamespace(index=None, embedding=[float(len(t)), 0.0]) for t in input])
+
+    embedder._client = SimpleNamespace(embeddings=SimpleNamespace(create=no_index))
+    assert embedder.embed_documents(["ab", "c"]) == [pytest.approx([1.0, 0.0])] * 2
+
+    def failing(model, input):  # noqa: A002
+        raise TimeoutError("boom")
+
+    embedder._client = SimpleNamespace(embeddings=SimpleNamespace(create=failing))
+    with pytest.raises(EmbeddingError):
+        embedder.embed_query("x")
+    with pytest.raises(EmbeddingError):
+        APIEmbedder("m", api_key="", base_url=None)
+
+
 # ----------------------------- vector store & retrieval ----------------------------- #
 def test_chroma_insert_query_delete(indexed_store):
     store = indexed_store

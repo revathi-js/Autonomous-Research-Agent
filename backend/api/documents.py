@@ -1,4 +1,4 @@
-﻿"""Document library endpoints."""
+"""Document library endpoints."""
 
 from __future__ import annotations
 

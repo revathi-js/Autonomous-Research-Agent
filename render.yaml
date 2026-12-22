@@ -1,0 +1,34 @@
+# Render Blueprint: deploys the FastAPI backend on Render's free plan.
+# Render dashboard → New → Blueprint → pick this GitHub repo.
+# You'll be asked for OPENAI_API_KEY (your Gemini key). APP_API_KEY is generated
+# automatically; copy it into the frontend's settings so only your frontend can call the API.
+services:
+  - type: web
+    name: research-agent-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-backend.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ENVIRONMENT
+        value: production
+      # Language model: Google Gemini free tier via its OpenAI-compatible endpoint
+      - key: LLM_PROVIDER
+        value: openai_compatible
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: OPENAI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: OPENAI_API_KEY
+        sync: false # secret: entered in the Render dashboard, never stored in the repo
+      # Embeddings from the same API (no torch, fits in 512 MB)
+      - key: EMBEDDING_PROVIDER
+        value: openai_compatible
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      # Shared key that protects every API endpoint except /api/health
+      - key: APP_API_KEY
+        generateValue: true

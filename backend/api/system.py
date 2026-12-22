@@ -1,4 +1,4 @@
-﻿"""Health check, admin settings and the retrieval search API."""
+"""Health check, admin settings and the retrieval search API."""
 
 from __future__ import annotations
 
