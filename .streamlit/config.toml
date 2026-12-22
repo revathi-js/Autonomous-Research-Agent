@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#0d7c74"
+backgroundColor = "#f2f6f5"
+secondaryBackgroundColor = "#e2f3f0"
+textColor = "#0f2a2e"
+font = "sans serif"
+
+[client]
+# Hide developer-only toolbar items (Deploy, Rerun, Clear cache) from customers.
+toolbarMode = "viewer"
+
+[server]
+maxUploadSize = 50
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
