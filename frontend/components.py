@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -23,9 +24,26 @@ def esc(value: Any) -> str:
     return html.escape(str(value if value is not None else ""))
 
 
+def _backend_config() -> tuple[str | None, str]:
+    """Backend URL and API key from environment variables, falling back to Streamlit secrets."""
+    url, key = os.getenv("API_BASE_URL"), os.getenv("APP_API_KEY")
+    if not (url and key):
+        try:  # st.secrets raises when no secrets are configured (e.g. local runs)
+            url = url or st.secrets.get("API_BASE_URL")
+            key = key or st.secrets.get("APP_API_KEY")
+        except Exception:  # noqa: BLE001
+            pass
+    return url or None, key or ""
+
+
 @st.cache_resource
+def _client(base_url: str | None, api_key: str) -> APIClient:
+    return APIClient(base_url, api_key)
+
+
 def get_client() -> APIClient:
-    return APIClient()
+    """Client cached per configuration, so updated secrets take effect without a reboot."""
+    return _client(*_backend_config())
 
 
 def load_css() -> None:

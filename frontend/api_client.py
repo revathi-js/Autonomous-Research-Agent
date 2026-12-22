@@ -59,7 +59,8 @@ class APIClient:
 
     # ------------------------------ status ------------------------------ #
     def health(self) -> dict:
-        return self._json("GET", "/api/health", timeout=5)
+        # Generous timeout: free hosts (e.g. Render) take up to about a minute to wake from sleep.
+        return self._json("GET", "/api/health", timeout=90)
 
     # ----------------------------- documents ---------------------------- #
     def list_documents(self, search: str | None = None) -> list[dict]:

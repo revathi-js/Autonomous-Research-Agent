@@ -44,7 +44,8 @@ def sidebar() -> tuple[str, dict]:
                         label_visibility="collapsed")
         # Only show a status note when something is wrong.
         try:
-            health = get_client().health()
+            with st.spinner("Connecting to the research service. This can take up to a minute if it was asleep."):
+                health = get_client().health()
             if not health["llm_ready"]:
                 st.divider()
                 st.markdown('<div class="ra-sidebar-note">AI service not set up. Please contact your administrator.</div>',

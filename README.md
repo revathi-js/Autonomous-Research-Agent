@@ -601,3 +601,14 @@ esearch-agent-api, URL https://research-agent-api-jj6l.onrender.com.
 - Configuration via Streamlit **Secrets**: `API_BASE_URL` (Render URL) and `APP_API_KEY`. No visitor password, as decided by the project owner, so the public link can use the Gemini quota.
 - Verified locally: headless render of the cloud entry point against the live Render backend. All three pages load with no errors and show the Render data (2 documents, 1 research session). Menu order is My Documents → Ask → Research.
 - README: new "Frontend on Streamlit Community Cloud" deployment section.
+
+### 2026-12-22 — Streamlit Cloud: "research service is not reachable" (correction)
+- **Symptom:** the deployed frontend showed "The research service is not reachable", while Render's `/api/health` answered in 1 s.
+- **Cause 1:** `get_client()` was a `st.cache_resource` singleton. The app first ran before the secrets were saved, so it cached a client pointing at the default `http://127.0.0.1:8000` and never re-read the configuration.
+  **Fix:** `get_client()` now reads the configuration on every run (environment variables first, then `st.secrets`) and caches one client *per (URL, key)*, so updated secrets take effect without a reboot.
+- **Cause 2 (latent):** the health check timed out after 5 s, but a sleeping Render free instance takes up to about a minute to wake.
+  **Fix:** the health timeout is now 90 s, with a "Connecting to the research service…" spinner.
+- **Verified:**
+  - Cloud entry point configured *only* through `st.secrets` (env vars blank) connected to the live Render backend with no errors.
+  - A wrong key surfaces an error.
+  - 51 tests pass.
