@@ -518,3 +518,11 @@ playground, agent timelines, evaluation metrics) and had overlapping pages.
 ### 2026-12-22 — Menu order not applied + radio circles still visible (correction)
 - **Problem 1:** after reordering `PAGES`, the browser still showed the old order. **Cause:** the running Streamlit server keeps imported modules (`frontend/components.py`) loaded; only `app.py` is re-executed on refresh. **Fix:** restart the Streamlit server after editing modules under `frontend/` (CSS changes don't need a restart because the file is re-read on every run).
 - **Problem 2:** the navigation still showed round radio buttons instead of pills. **Cause:** the CSS targeted `label[data-baseweb="radio"]` (older Streamlit). Streamlit 1.65 renders radios with React Aria: `stRadioGroup > item > stRadioOption > row > [circle, label]`. **Fix:** rewrote the navigation rules to use `stRadioGroup`/`stRadioOption`, hide the circle (`stRadioOption > div > div:first-child`), and detect the selected item via `[data-selected]` or `:has(input:checked)`.
+
+### 2026-12-22 — Published to GitHub
+- Repository: https://github.com/revathi-js/Autonomous-Research-Agent (branch `main`).
+- Installed Git for Windows 2.56.1 via `winget`; local repo initialised with commit author `revathi-js` and GitHub's no-reply email.
+- **Not committed (by `.gitignore`):** `.env` (API keys), `.venv/`, runtime data in `data/` (uploads, vector DB, SQLite DB, reports, logs). Only the empty `data/*/.gitkeep` folders are tracked.
+- Pre-push checks: scanned staged files for API-key patterns (only a fake test value in `tests/test_rag.py` used to test log redaction) and for personal details (none).
+- Note: the first push needs GitHub sign-in through Git Credential Manager (browser). Later pushes reuse the stored login.
+- **To set up from GitHub:** clone, create the venv, `pip install -r requirements.txt`, copy `.env.example` to `.env` and add your own key (see "Free option: Google Gemini" above).
