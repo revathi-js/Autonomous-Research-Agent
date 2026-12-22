@@ -1,0 +1,4 @@
+# Frontend-only dependencies for Streamlit Community Cloud.
+streamlit>=1.37
+requests>=2.32
+python-dotenv>=1.0

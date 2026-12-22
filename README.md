@@ -342,6 +342,24 @@ Free-plan caveats:
   For permanent data, use a paid disk or an external database (`DATABASE_URL`).
 - All endpoints except `/api/health` require the `X-API-Key` header (`APP_API_KEY`), so strangers can't use your Gemini quota through the API.
 
+### Frontend on Streamlit Community Cloud (free)
+
+[`streamlit_cloud/streamlit_app.py`](streamlit_cloud/streamlit_app.py) is a small entry point that runs `app.py`.
+Next to it, [`streamlit_cloud/requirements.txt`](streamlit_cloud/requirements.txt) installs only Streamlit, requests and
+python-dotenv (no torch), because Community Cloud uses the requirements file in the entry point's folder first.
+
+1. Sign in at **share.streamlit.io** with GitHub. Choose **Create app**, then **Deploy a public app from GitHub**.
+2. Repository `revathi-js/Autonomous-Research-Agent`, branch `main`, main file path **`streamlit_cloud/streamlit_app.py`**.
+3. **Advanced settings:** Python **3.11**. Under **Secrets**, paste:
+   ```toml
+   API_BASE_URL = "https://<your-service>.onrender.com"
+   APP_API_KEY = "<APP_API_KEY from Render → Environment>"
+   ```
+   Root-level secrets become environment variables, which is where the frontend reads them.
+4. Click **Deploy**.
+
+Note: the app is open to anyone with its link. Research and chat use the backend owner's Gemini free-tier quota.
+
 ---
 
 ## 🔐 Security
@@ -563,3 +581,23 @@ playground, agent timelines, evaluation metrics) and had overlapping pages.
   - **torch never loaded; memory ~120 MB after start, peak ~210 MB.**
   - Test suite: 51 passed (new `test_api_embedder_batches_orders_and_normalises`).
 - Local development is unchanged (`EMBEDDING_PROVIDER=local` by default).
+
+### 2026-12-22 — Backend live on Render
+- Deployed via Render Blueprint (
+ender.yaml) from main (commit 65233ff). Service: 
+esearch-agent-api, URL https://research-agent-api-jj6l.onrender.com.
+- Checks from outside: /api/health → 200, llm_ready: true (openai_compatible / gemini-3.5-flash-lite). /api/documents without a key → **401**, with a wrong key → **401** (API protected by the generated APP_API_KEY).
+- Pending: end-to-end test with the real APP_API_KEY (upload, chat, research), then frontend on Streamlit Community Cloud.
+- **End-to-end test on Render (with the real `APP_API_KEY`, read from `.env`, never printed):**
+  - Key accepted (200).
+  - 2 sample documents uploaded and processed in ~7 s.
+  - Chat: "Robusta ~2x Arabica [D2]", cited to the magazine (~7 s).
+  - Comparison research completed in ~35 s. The report has references and the 400 mg limit, and it doesn't repeat the injected "coffee cures cancer" claim.
+  - PDF export 200 (application/pdf).
+- Note: every push to `main` makes Render redeploy, which wipes its data on the free plan (no persistent disk).
+
+### 2026-12-22 — Frontend prepared for Streamlit Community Cloud
+- Added `streamlit_cloud/streamlit_app.py` (entry point: adds the repo root to `sys.path` and runs `app.py`) and `streamlit_cloud/requirements.txt` (streamlit, requests, python-dotenv only).
+- Configuration via Streamlit **Secrets**: `API_BASE_URL` (Render URL) and `APP_API_KEY`. No visitor password, as decided by the project owner, so the public link can use the Gemini quota.
+- Verified locally: headless render of the cloud entry point against the live Render backend. All three pages load with no errors and show the Render data (2 documents, 1 research session). Menu order is My Documents → Ask → Research.
+- README: new "Frontend on Streamlit Community Cloud" deployment section.
