@@ -50,11 +50,13 @@ def sidebar() -> tuple[str, dict]:
                 st.divider()
                 st.markdown('<div class="ra-sidebar-note">AI service not set up. Please contact your administrator.</div>',
                             unsafe_allow_html=True)
-        except APIError:
+        except APIError as exc:
             health = {}
             st.divider()
             st.markdown('<div class="ra-sidebar-note down">Service unavailable. Please make sure the backend is running.</div>',
                         unsafe_allow_html=True)
+            # Diagnostic detail for whoever runs the app (the backend address isn't secret; the key is never shown).
+            st.caption(f"Tried {get_client().base_url}: {exc.detail}")
     return page, health
 
 
